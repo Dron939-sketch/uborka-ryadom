@@ -49,7 +49,8 @@
         ]
       }
     ],
-    brigades: { total: 5, busy: 4 }
+    brigades: { total: 5, busy: 4, utilization_pct: 80 },
+    summary: { streets_total: 3, streets_done: 1, streets_planned: 2, streets_missed: 1, vehicles_on_line: 3, complaints_open: 1 }
   };
 
   // ---------- состояние ----------
@@ -115,6 +116,16 @@
       }
       $('brigText').textContent = 'Заняты ' + data.brigades.busy + ' из ' + data.brigades.total + ' бригад';
     }
+
+    // публичная сводка: загрузка парка и итоги
+    var pg = data.brigades && data.brigades.total
+      ? Math.round((data.brigades.busy / data.brigades.total) * 100)
+      : (data.brigades && data.brigades.utilization_pct) || 0;
+    $('sumUtil').textContent = pg + '%';
+    var sm = data.summary || {};
+    $('sumDone').textContent = sm.streets_done != null ? sm.streets_done : '—';
+    $('sumPlan').textContent = sm.streets_planned != null ? sm.streets_planned : '—';
+    $('sumMiss').textContent = sm.streets_missed != null ? sm.streets_missed : '—';
   }
 
   // ---------- карточка улицы ----------

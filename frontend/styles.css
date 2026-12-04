@@ -23,6 +23,16 @@ body {
 /* ---------- карта ---------- */
 #map { flex: 1; min-height: 0; z-index: 1; background: #dfe8ef; }
 
+/* публичная сводка — полоса над листом */
+.summary {
+  display: flex; gap: 4px; padding: 10px 12px; background: #0d1b2a;
+  flex-shrink: 0; position: relative; z-index: 1000;
+}
+.summary-item { flex: 1; text-align: center; min-width: 0; }
+.summary-num { color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; }
+.summary-num.warn { color: #f0a23a; }
+.summary-lbl { color: #8399ad; font-size: 10.5px; margin-top: 2px; line-height: 1.2; }
+
 /* маркер техники */
 .veh {
   width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 3px solid #0a7d5f;

@@ -67,6 +67,20 @@ class Street(BaseModel):
 class Brigades(BaseModel):
     total: int = 5
     busy: int = 4
+    # Процент загрузки — главный показатель для жителя: «работают все или
+    # половина». Взято из CompassAVL: администрация показывает не только
+    # где техника, но и насколько загружен парк.
+    utilization_pct: int = 80
+
+
+class Summary(BaseModel):
+    """Публичная сводка «за сутки» — что видит житель на первом экране."""
+    streets_total: int = 0
+    streets_done: int = 0
+    streets_planned: int = 0
+    streets_missed: int = 0
+    vehicles_on_line: int = 0
+    complaints_open: int = 0
 
 
 class MapData(BaseModel):
@@ -75,6 +89,7 @@ class MapData(BaseModel):
     vehicles: List[Vehicle] = []
     streets: List[Street] = []
     brigades: Brigades = Brigades()
+    summary: Optional[Summary] = None
 
 
 class ReportIn(BaseModel):
@@ -124,7 +139,15 @@ DEMO = MapData(
             ],
         ),
     ],
-    brigades=Brigades(total=5, busy=4),
+    brigades=Brigades(total=5, busy=4, utilization_pct=80),
+    summary=Summary(
+        streets_total=3,
+        streets_done=1,
+        streets_planned=2,
+        streets_missed=1,
+        vehicles_on_line=3,
+        complaints_open=1,
+    ),
 )
 
 _REPORTS: List[dict] = []
@@ -141,6 +164,17 @@ def public_map():
     if DATA_MODE == "live":
         return _live_map()
     return DEMO
+
+
+@app.get("/api/public/summary", response_model=Summary)
+def public_summary():
+    """Публичная сводка: сколько улиц в плане, сколько убрано, загрузка парка.
+    Отдельным эндпоинтом, чтобы витрина могла обновлять цифры без карты.
+    """
+    if DATA_MODE == "live":
+        # В live считаем по плану из БД; пока — демо-цифры.
+        return DEMO.summary or Summary()
+    return DEMO.summary or Summary()
 
 
 @app.get("/api/public/street", response_model=Street)
